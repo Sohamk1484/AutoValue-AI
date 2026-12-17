@@ -6,6 +6,8 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 RAW_DIR = PROJECT_ROOT / "data" / "raw" / "uk"
 PROCESSED_DIR = PROJECT_ROOT / "data" / "processed" / "uk"
+QUARANTINE_DIR = PROJECT_ROOT / "data" / "quarantine" / "uk"
+MAX_VALID_YEAR = 2026
 
 # Standard UK datasets only.
 # Unclean datasets will be handled separately.
@@ -78,6 +80,39 @@ def clean_price(series):
     return pd.to_numeric(cleaned, errors="coerce")
 
 
+def quarantine_invalid_years(raw_df, file_name):
+    """Quarantine records with impossible future years (> MAX_VALID_YEAR) before cleaning."""
+    quarantine_path = QUARANTINE_DIR / f"{Path(file_name).stem}_quarantine.csv"
+
+    if "year" not in raw_df.columns:
+        if quarantine_path.exists():
+            quarantine_path.unlink()
+        return raw_df.copy(), 0
+
+    years = pd.to_numeric(raw_df["year"], errors="coerce")
+    invalid_mask = years.notna() & years.gt(MAX_VALID_YEAR)
+    quarantined_count = int(invalid_mask.sum())
+
+    if quarantined_count:
+        QUARANTINE_DIR.mkdir(parents=True, exist_ok=True)
+        quarantined = raw_df.loc[invalid_mask].copy()
+        quarantined["source_file"] = file_name
+        quarantined["source_row_index"] = quarantined.index
+        quarantined["source_line_number"] = quarantined.index + 2
+        quarantined["quarantine_reason"] = (
+            f"year > {MAX_VALID_YEAR} (impossible future year from raw source)"
+        )
+        quarantined.to_csv(quarantine_path, index=False)
+        print(
+            f"Quarantined: {file_name} | Rows: {quarantined_count} | "
+            f"Output: {quarantine_path}"
+        )
+    elif quarantine_path.exists():
+        quarantine_path.unlink()
+
+    return raw_df.loc[~invalid_mask].copy(), quarantined_count
+
+
 def clean_dataset(file_name):
     file_path = RAW_DIR / file_name
 
@@ -85,7 +120,8 @@ def clean_dataset(file_name):
         print(f"SKIPPED: {file_name} - file not found")
         return
 
-    df = pd.read_csv(file_path)
+    raw_df = pd.read_csv(file_path)
+    df, quarantined_count = quarantine_invalid_years(raw_df, file_name)
 
     # Standardise column names.
     df = clean_column_names(df)
@@ -115,7 +151,9 @@ def clean_dataset(file_name):
 
     print(
         f"Processed: {file_name} | "
-        f"Rows: {len(df)} | "
+        f"Raw: {len(raw_df)} | "
+        f"Processed: {len(df)} | "
+        f"Quarantined: {quarantined_count} | "
         f"Columns: {len(df.columns)}"
     )
 
