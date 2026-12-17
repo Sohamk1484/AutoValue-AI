@@ -66,3 +66,24 @@ Investigation covered all 11 standard UK datasets.
 - Electric zero values may be legitimate.
 - Investigate individual vehicle variants before deciding how to handle ambiguous records.
 - Do not silently estimate or impute engine capacity.
+
+
+## 10. Overlapping Dataset Investigation
+
+The Ford/Focus and Mercedes/C-Class datasets were compared using their common vehicle specification columns.
+
+### Findings
+
+- Ford and Focus share 4,324 distinct matching specifications.
+- Mercedes and C-Class share 3,533 distinct matching specifications.
+- Focus contains 434 specifications not found in Ford.
+- C-Class contains 264 specifications not found in Mercedes.
+- None of the four source datasets contains a unique vehicle identifier.
+
+### Treatment decision
+
+- Retain all four datasets.
+- Do not delete records based solely on matching specifications.
+- Preserve source-file information for traceability.
+- Do not claim that matching specifications represent identical physical vehicles.
+- Revisit deduplication only if reliable vehicle-level identifiers become available.
