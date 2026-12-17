@@ -1,0 +1,41 @@
+# Keep documentation and environment template tracked
+!README.md
+!.env.example
+
+# Python virtual environments and cache files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# macOS system files
+.DS_Store
+
+# Local environment secrets (never commit real .env files)
+.env
+.env.*
+!.env.example
+
+# Node.js dependencies and frontend build outputs
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+dist/
+build/
+.vite/
+
+# Raw and processed datasets (large/local data files)
+data/raw/
+data/processed/
+
+# Temporary, log, and backup files
+tmp/
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*.log
