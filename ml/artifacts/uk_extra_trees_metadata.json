@@ -1,0 +1,42 @@
+{
+    "artifact_version": "1.0.0",
+    "model_name": "Extra Trees Regressor",
+    "market": "UK",
+    "currency": "GBP",
+    "reference_year": 2020,
+    "target": "price",
+    "features": [
+        "brand",
+        "model",
+        "transmission",
+        "fuel_type",
+        "vehicle_age",
+        "mileage",
+        "engine_size",
+        "tax",
+        "mpg"
+    ],
+    "model_configuration": {
+        "n_estimators": 200,
+        "min_samples_leaf": 2,
+        "max_features": 0.8,
+        "max_depth": null,
+        "random_state": 42,
+        "n_jobs": -1
+    },
+    "training_records": 92189,
+    "training_partitions": [
+        "train",
+        "validation"
+    ],
+    "test_records_used_for_training": 0,
+    "test_evaluation_metrics": {
+        "MAE": 1138.8647482790159,
+        "RMSE": 1924.6924835728134,
+        "R2": 0.9606891163922437
+    },
+    "scikit_learn_version": "1.9.1",
+    "joblib_version": "1.6.0",
+    "trained_at_utc": "2026-12-18T08:26:56.968198+00:00",
+    "artifact_file": "ml/artifacts/uk_extra_trees_pipeline.joblib"
+}

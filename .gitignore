@@ -1,3 +1,4 @@
+
 # Keep documentation and environment template tracked
 !README.md
 !.env.example
@@ -39,8 +40,13 @@ tmp/
 *.swp
 *.swo
 *.log
+
 # Generated feature datasets and local quarantine records
 data/features/
 data/quarantine/
-
 data/splits/
+
+# Large trained model artifacts
+ml/artifacts/*.joblib
+# Temporary frontend backup files
+*.task3-backup

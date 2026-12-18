@@ -1,0 +1,2 @@
+model,evaluation_partition,training_records,test_records,MAE,RMSE,R2
+Extra Trees,test,75922,16350,1138.8647482790159,1924.6924835728134,0.9606891163922437
