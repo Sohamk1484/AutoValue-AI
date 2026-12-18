@@ -1,8 +1,8 @@
-
 """Prediction service for the UK used-car market."""
 
 import hashlib
 import os
+import traceback
 import urllib.request
 from functools import lru_cache
 from pathlib import Path
@@ -59,9 +59,14 @@ def _download_uk_model(destination: Path) -> Path:
             headers={"User-Agent": "AutoValue-AI"},
         )
 
-        print("Downloading UK prediction model...")
+        print("Downloading UK prediction model...", flush=True)
 
         with urllib.request.urlopen(request, timeout=180) as response:
+            print(
+                f"Model download HTTP status: {response.status}",
+                flush=True,
+            )
+
             with temporary_path.open("wb") as output_file:
                 while True:
                     chunk = response.read(1024 * 1024)
@@ -71,18 +76,34 @@ def _download_uk_model(destination: Path) -> Path:
 
                     output_file.write(chunk)
 
+        print(
+            f"Downloaded model size: {temporary_path.stat().st_size} bytes",
+            flush=True,
+        )
+
         actual_checksum = _calculate_sha256(temporary_path)
 
         if actual_checksum != MODEL_SHA256:
-            raise ValueError("Downloaded model checksum verification failed.")
+            raise ValueError(
+                "Downloaded model checksum verification failed."
+            )
 
         os.replace(temporary_path, destination)
 
-        print("UK prediction model downloaded and verified.")
+        print(
+            "UK prediction model downloaded and verified.",
+            flush=True,
+        )
 
         return destination
 
-    except Exception:
+    except Exception as exc:
+        print(
+            f"UK model download failed: {type(exc).__name__}: {exc}",
+            flush=True,
+        )
+        traceback.print_exc()
+
         temporary_path.unlink(missing_ok=True)
         raise
 
@@ -97,6 +118,10 @@ def load_uk_model():
 
             if artifact_path.is_file():
                 if _calculate_sha256(artifact_path) != MODEL_SHA256:
+                    print(
+                        "Existing model checksum is incorrect. Removing it.",
+                        flush=True,
+                    )
                     artifact_path.unlink()
 
             if not artifact_path.is_file():
@@ -110,11 +135,24 @@ def load_uk_model():
                     VERCEL_MODEL_PATH
                 )
 
-        print(f"Loading UK prediction model from: {artifact_path}")
+        print(
+            f"Loading UK prediction model from: {artifact_path}",
+            flush=True,
+        )
 
-        return joblib.load(artifact_path)
+        model = joblib.load(artifact_path)
+
+        print("UK prediction model loaded successfully.", flush=True)
+
+        return model
 
     except Exception as exc:
+        print(
+            f"UK model loading failed: {type(exc).__name__}: {exc}",
+            flush=True,
+        )
+        traceback.print_exc()
+
         raise FileNotFoundError(
             "Unable to download or load the UK prediction model."
         ) from exc
@@ -128,7 +166,6 @@ def predict_uk_vehicle_price(
     try:
         model = load_uk_model()
 
-        # Preserve the exact feature names and order used during training.
         features = pd.DataFrame([{
             "brand": request.brand.strip(),
             "model": request.model.strip(),
@@ -144,7 +181,9 @@ def predict_uk_vehicle_price(
         prediction = float(model.predict(features)[0])
 
         if not pd.notna(prediction) or prediction < 0:
-            raise ValueError("Model returned an invalid predicted price.")
+            raise ValueError(
+                "Model returned an invalid predicted price."
+            )
 
         return UKPredictionResponse(
             predicted_price=round(prediction, 2)
