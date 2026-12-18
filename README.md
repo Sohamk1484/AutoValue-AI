@@ -1,81 +1,86 @@
 # AutoValue AI
 
-**An AI-powered UK used-car valuation and market intelligence platform.**
+### AI-Powered UK Used-Car Valuation & Market Intelligence Platform
 
-AutoValue AI is a machine learning web application that estimates used-car prices using vehicle specifications and historical UK used-car listing data. It combines a trained machine learning pipeline, a FastAPI backend, and a React frontend to provide an interactive vehicle valuation experience.
+**AutoValue AI** is an end-to-end machine learning application that estimates the market value of used cars in the United Kingdom using vehicle specifications and historical vehicle listing data.
 
-## Project Overview
+Built with Python, Scikit-learn, FastAPI, React, and TypeScript, the platform combines machine learning, data engineering, REST API development, and full-stack deployment into one interactive application.
 
-The platform is designed to help users:
-- Estimate the market value of a used car.
-- Evaluate vehicles using relevant specifications.
-- Explore the relationship between vehicle characteristics and market prices.
-- Understand model performance through documented evaluation results.
+<p align="center">
 
-**Market:** United Kingdom
-**Currency:** GBP (£)
-**Machine Learning Model:** Extra Trees Regressor
+[**Live Application**](https://auto-value-ai-theta.vercel.app/) · [**GitHub Repository**](https://github.com/Sohamk1484/AutoValue-AI) · [**Model Release**](https://github.com/Sohamk1484/AutoValue-AI/releases/tag/v1.0.0-model)
+
+</p>
+
+---
+
+## Project Highlights
+
+| Component | Details |
+|---|---|
+| Market | United Kingdom |
+| Currency | GBP (£) |
+| Processed Records | 108,539 |
+| Vehicle Brands | 9 |
+| Machine Learning Model | Extra Trees Regressor |
+| Test MAE | £1,138.86 |
+| Test RMSE | £1,924.69 |
+| Test R² | 0.9607 |
+| Backend | FastAPI |
+| Frontend | React + TypeScript |
+| Deployment | Vercel |
+
+## Live Application
+
+The application is publicly deployed and provides the following functionality:
+
+### 1. Vehicle Price Prediction
+
+Enter a vehicle's specifications to receive an estimated UK market valuation.
+
+### 2. Vehicle Comparison
+
+Compare two vehicles using the same trained machine learning model and examine the difference between their estimated values.
+
+### 3. Market Intelligence
+
+Explore information about the UK vehicle dataset, supported brands, and model evaluation performance.
+
+### 4. Model Transparency
+
+Review documented model performance, evaluation methodology, and project limitations.
+
+**Live website:** https://auto-value-ai-theta.vercel.app/
+
+---
 
 ## Technology Stack
 
 | Area | Technologies |
 |---|---|
-| Programming | Python |
+| Programming Language | Python |
 | Data Processing | pandas, NumPy |
-| Machine Learning | scikit-learn |
-| Backend | FastAPI |
-| API Validation | Pydantic |
-| Frontend | React, TypeScript |
-| Frontend Build Tool | Vite |
+| Machine Learning | Scikit-learn |
+| Model | Extra Trees Regressor |
 | Model Persistence | joblib |
+| Backend Framework | FastAPI |
+| API Validation | Pydantic |
+| Frontend Framework | React |
+| Frontend Language | TypeScript |
+| Build Tool | Vite |
 | Testing | pytest |
+| Version Control | Git, GitHub |
+| Deployment | Vercel |
 
-## Machine Learning
+---
 
-AutoValue AI uses an Extra Trees regression pipeline to estimate used-car prices.
+## Machine Learning Pipeline
 
-The model uses vehicle attributes including:
-- Brand
-- Model
-- Transmission
-- Fuel type
-- Vehicle age
-- Mileage
-- Engine size
-- Road tax
-- Miles per gallon (MPG)
+AutoValue AI uses an Extra Trees regression pipeline to estimate used-car prices based on historical UK vehicle listing data.
 
-The machine learning workflow includes:
-1. Dataset inspection and validation.
-2. Data cleaning and feature engineering.
-3. Group-aware train, validation, and test splitting.
-4. Baseline model development.
-5. Model comparison and hyperparameter tuning.
-6. Validation and final held-out test evaluation.
-7. Saving the trained prediction pipeline for backend deployment.
+### Dataset Overview
 
-The final deployment model is trained using the training and validation partitions. The test partition is kept separate for final performance evaluation.
-
-## Model Performance
-
-The recorded final Extra Trees results are:
-
-| Metric | Validation | Test |
-|---|---:|---:|
-| MAE | £1,133.76 | £1,138.86 |
-| RMSE | £1,855.98 | £1,924.69 |
-| R² | 0.964498 | 0.9607 |
-
-**Metric interpretation:**
-- **MAE:** Average absolute difference between predicted and actual prices.
-- **RMSE:** Penalises larger prediction errors more heavily.
-- **R²:** Measures how much of the variation in vehicle prices is explained by the model.
-
-These results are dataset evaluation metrics, not a guarantee that every individual valuation will be accurate.
-
-## Dataset
-
-The project contains UK used-car data covering nine brands:
+The processed dataset contains **108,539 vehicle records** covering nine automotive brands:
 
 - Audi
 - BMW
@@ -87,50 +92,139 @@ The project contains UK used-car data covering nine brands:
 - Vauxhall
 - Volkswagen
 
-The project maintains separate raw, processed, feature, target, and split datasets.
+### Prediction Features
 
-Original source files and processed datasets are not included in the public repository unless their redistribution permissions allow it.
+The model uses vehicle characteristics including:
 
-Refer to the documentation in `docs/` for dataset schemas, cleaning decisions, quality reports, and evaluation details.
+- Brand
+- Model
+- Transmission
+- Fuel type
+- Vehicle age
+- Mileage
+- Engine size
+- Annual road tax
+- Fuel efficiency (MPG)
+
+### Model Development Workflow
+
+1. Dataset inspection and initial auditing.
+2. Data cleaning and validation.
+3. Handling invalid records and documenting data-quality issues.
+4. Feature engineering and preparation.
+5. Group-aware training, validation, and test splitting.
+6. Baseline model development and comparison.
+7. Hyperparameter tuning and cross-validation.
+8. Independent held-out test evaluation.
+9. Final model persistence and backend integration.
+
+The final deployment model is trained using the training and validation partitions. The independent test partition remains separate for final performance evaluation.
+
+---
+
+## Model Performance
+
+The final Extra Trees Regressor achieved the following results:
+
+| Evaluation Metric | Validation | Independent Test |
+|---|---:|---:|
+| MAE | £1,133.76 | £1,138.86 |
+| RMSE | £1,855.98 | £1,924.69 |
+| R² | 0.964498 | 0.9607 |
+
+### Understanding the Metrics
+
+- **Mean Absolute Error (MAE):** Measures the average absolute difference between predicted and actual vehicle prices.
+- **Root Mean Squared Error (RMSE):** Gives greater weight to larger prediction errors.
+- **R² Score:** Measures how much variation in vehicle prices is explained by the model.
+
+The independent test R² of 0.9607 indicates that the model explains approximately 96.07% of the variation in the held-out test data.
+
+These are evaluation results on the project's dataset. They do not guarantee the same accuracy for every individual vehicle or future market conditions.
+
+---
 
 ## Application Architecture
 
+The application follows a frontend-backend architecture, with the trained machine learning pipeline integrated into the backend prediction service.
+
 ```text
-                  React + TypeScript
-                         |
-                         | HTTP Requests
-                         v
-                    FastAPI Backend
-                         |
-                         v
-                Prediction Service
-                         |
-                         v
-              Saved ML Pipeline
-                         |
-                         v
-                 Price Prediction
-                         |
-                         v
-                Results to Frontend
+                 USER
+                   |
+                   v
+          REACT + TYPESCRIPT
+                   |
+                   | HTTP Requests
+                   v
+             FASTAPI BACKEND
+                   |
+                   v
+          PREDICTION API ROUTER
+                   |
+                   v
+          PREDICTION SERVICE
+                   |
+                   v
+          EXTRA TREES PIPELINE
+                   |
+                   v
+           PRICE PREDICTION
+                   |
+                   v
+          RESPONSE TO FRONTEND
+                   |
+                   v
+          RESULTS DISPLAYED
 ```
 
-## Project Structure
+### Backend
+
+The FastAPI backend handles:
+
+- Vehicle prediction requests.
+- Input validation using Pydantic.
+- Loading and accessing the trained machine learning pipeline.
+- Generating vehicle price estimates.
+- Returning structured JSON responses.
+
+### Frontend
+
+The React and TypeScript frontend provides:
+
+- Vehicle specification input forms.
+- Individual vehicle price predictions.
+- Side-by-side vehicle comparisons.
+- Market intelligence information.
+- Responsive application navigation.
+
+### Model Deployment
+
+The compressed trained model is published through a GitHub Release and loaded by the deployed backend service.
+
+The original and compressed model artifacts are maintained separately.
+
+---
+
+## Repository Structure
 
 ```text
 AutoValue-AI/
+│
 ├── backend/
 │   ├── app/
 │   │   ├── api/
 │   │   ├── core/
 │   │   ├── schemas/
-│   │   └── services/
+│   │   ├── services/
+│   │   └── main.py
 │   └── tests/
+│
 ├── data/
 │   ├── raw/
 │   ├── processed/
 │   ├── features/
 │   └── splits/
+│
 ├── docs/
 │   ├── data_cleaning_decisions.md
 │   ├── data_schema.md
@@ -142,12 +236,21 @@ AutoValue-AI/
 │   ├── uk_extra_trees_cv_results.md
 │   ├── uk_final_test_results.md
 │   └── validation_report.md
+│
 ├── frontend/
+│   ├── src/
+│   │   ├── pages/
+│   │   ├── components/
+│   │   └── assets/
+│   ├── package.json
+│   └── vercel.json
+│
 ├── ml/
 │   ├── features/
 │   ├── models/
 │   ├── splitting/
 │   └── artifacts/
+│
 ├── scripts/
 ├── tests/
 ├── requirements.txt
@@ -155,48 +258,127 @@ AutoValue-AI/
 └── README.md
 ```
 
-## Installation and Setup
+---
+
+## Installation and Local Setup
+
+Follow these steps to run the application locally.
+
+### Prerequisites
+
+- Python
+- Node.js and npm
+- Git
 
 ### 1. Clone the repository
 
 ```bash
-git clone <YOUR_REPOSITORY_URL>
+git clone https://github.com/Sohamk1484/AutoValue-AI.git
+
 cd AutoValue-AI
 ```
 
-### 2. Set up Python environment
+### 2. Set up the Python environment
 
 ```bash
 python -m venv .venv
+```
+
+Activate the environment.
+
+**macOS / Linux:**
+
+```bash
 source .venv/bin/activate
+```
+
+**Windows:**
+
+```bash
+.venv\Scripts\activate
+```
+
+Install Python dependencies:
+
+```bash
 pip install -r requirements.txt
 ```
 
 ### 3. Configure environment variables
 
+Create a local environment file:
+
 ```bash
 cp .env.example .env
 ```
 
-Update the values according to the project's actual configuration.
+Review `.env.example` and configure the required values according to the local backend configuration.
+
+Never commit `.env` or private credentials to GitHub.
 
 ### 4. Start the backend
 
-Run the FastAPI application using the actual application entry point and configuration in the project.
+From the project root:
+
+```bash
+cd backend
+```
+
+Start FastAPI:
+
+```bash
+uvicorn app.main:app --reload
+```
+
+The backend will normally be available at:
+
+```text
+http://127.0.0.1:8000
+```
+
+Interactive API documentation:
+
+```text
+http://127.0.0.1:8000/docs
+```
+
+The backend requires access to the trained model artifact configured for the prediction service.
 
 ### 5. Start the frontend
 
+Open another Terminal window and navigate to the project:
+
 ```bash
-cd frontend
+cd AutoValue-AI/frontend
+```
+
+Install dependencies:
+
+```bash
 npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite in your terminal.
+Open the local URL displayed by Vite.
+
+### 6. Build the frontend for production
+
+From the `frontend` directory:
+
+```bash
+npm run build
+```
+
+---
 
 ## Testing
 
-The project includes automated tests for machine learning, data processing, model evaluation, and backend functionality.
+### Python Tests
 
 Run the Python test suite from the project root:
 
@@ -204,35 +386,76 @@ Run the Python test suite from the project root:
 pytest
 ```
 
-Run frontend checks using the scripts defined in `frontend/package.json`.
+### Frontend Production Build
 
-## Documentation
+From the frontend directory:
 
-Detailed technical reports are available in `docs/`, including:
+```bash
+npm run build
+```
 
-- Dataset audits and overlap analysis.
-- Data cleaning decisions.
+The frontend build runs the TypeScript build checks and generates optimized production assets.
+
+---
+
+## Technical Documentation
+
+Detailed technical reports are maintained in the `docs/` directory.
+
+These cover:
+
+- Dataset auditing and quality checks.
+- Data cleaning and validation decisions.
 - Feature engineering.
-- Data splitting methodology.
-- Baseline model results.
-- Cross-validation and model tuning.
-- Brand-level validation.
+- Training and evaluation splits.
+- Baseline model comparisons.
+- Extra Trees cross-validation.
+- Hyperparameter tuning.
+- Final held-out test performance.
 - Prediction error analysis.
-- Final held-out test results.
+
+---
 
 ## Limitations
 
-- Predictions are estimates based on historical listing data, not guaranteed sale prices.
-- Market prices can change with demand, location, condition, and other factors not necessarily represented in the model.
-- Model performance can vary across brands, vehicle categories, and individual vehicles.
-- The dataset represents the UK used-car market and should not be interpreted as a global valuation model.
+- Predictions are estimates based on historical UK used-car listing data.
+- Actual selling prices may vary according to vehicle condition, location, demand, service history, and other factors.
+- The model may perform differently across brands, models, and vehicle categories.
+- Historical data cannot fully capture future changes in the used-car market.
+- The application is designed for the UK market and GBP currency.
+
+---
 
 ## Project Status
 
-The core machine learning pipeline, UK prediction backend, and frontend application have been developed.
+**Core application deployed and publicly accessible.**
 
-The project is undergoing final integration, documentation, and release-readiness work.
+Completed components:
+
+- Data processing and validation.
+- Machine learning model development and evaluation.
+- Trained model persistence.
+- FastAPI prediction backend.
+- React and TypeScript frontend.
+- Vehicle price prediction.
+- Side-by-side vehicle comparison.
+- Market intelligence interface.
+- GitHub version control and Vercel deployment.
+
+Further improvements include performance optimization, documentation refinement, and continued application testing.
+
+---
 
 ## Disclaimer
 
-AutoValue AI is an educational and portfolio machine learning project. Its estimates are provided for informational purposes and should not be treated as professional vehicle valuations or financial advice.
+AutoValue AI is an educational and portfolio machine learning project.
+
+All vehicle valuations are estimates provided for informational purposes only. They are not guaranteed sale prices, professional vehicle appraisals, or a substitute for an independent vehicle inspection.
+
+---
+
+<p align="center">
+
+**Built with Python, Machine Learning, FastAPI, React, and TypeScript.**
+
+</p>
