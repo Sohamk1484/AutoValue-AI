@@ -2,7 +2,8 @@
 import { useState, type FormEvent } from 'react'
 
 const API_BASE_URL =
-    import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+    import.meta.env.VITE_API_BASE_URL ||
+    'https://autovalue-ai-backend.vercel.app'
 
 const brands = [
     'Audi',
@@ -348,7 +349,9 @@ function CompareCars() {
 
                         <div className="comparison-difference">
                             <span>DIFFERENCE IN ESTIMATED VALUE</span>
-                            <strong>{difference !== null ? formatPrice(difference) : ''}</strong>
+                            <strong>
+                                {difference !== null ? formatPrice(difference) : ''}
+                            </strong>
                             <p>
                                 {resultA.predicted_price > resultB.predicted_price
                                     ? 'Vehicle A has the higher estimated value.'
