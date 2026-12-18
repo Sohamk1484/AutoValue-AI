@@ -1,0 +1,4 @@
+variant,categorical_features,MAE_gbp,RMSE_gbp,R2
+Separate brand and model,"brand, model, transmission, fuel_type",1199.4378750897088,1962.3339306163086,0.9603124253839738
+Brand plus brand_model,"brand, brand_model, transmission, fuel_type",1199.8368028357238,1964.039359493336,0.960243411903273
+Combined brand_model,"brand_model, transmission, fuel_type",1235.9524765331078,2012.9585932107132,0.9582382763132931

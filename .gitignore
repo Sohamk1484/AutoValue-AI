@@ -39,3 +39,8 @@ tmp/
 *.swp
 *.swo
 *.log
+# Generated feature datasets and local quarantine records
+data/features/
+data/quarantine/
+
+data/splits/
