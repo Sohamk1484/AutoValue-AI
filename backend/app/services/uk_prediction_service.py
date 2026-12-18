@@ -1,6 +1,7 @@
 """Prediction service for the UK used-car market."""
 
 import hashlib
+import io
 import os
 import traceback
 import urllib.request
@@ -27,31 +28,12 @@ MODEL_SHA256 = (
     "dd946cb62fbf5b6f7795e99b1fa05cc7a0af1d4796cce020d1d8994b3aa2aac2"
 )
 
-VERCEL_MODEL_PATH = Path(
-    "/tmp/uk_extra_trees_pipeline_compressed.joblib"
-)
 
+def _download_uk_model() -> io.BytesIO:
+    """Download and verify the compressed model directly into memory."""
 
-def _calculate_sha256(file_path: Path) -> str:
-    """Calculate the SHA-256 checksum of a model artifact."""
-
+    model_buffer = io.BytesIO()
     digest = hashlib.sha256()
-
-    with file_path.open("rb") as model_file:
-        for chunk in iter(lambda: model_file.read(1024 * 1024), b""):
-            digest.update(chunk)
-
-    return digest.hexdigest()
-
-
-def _download_uk_model(destination: Path) -> Path:
-    """Download and verify the compressed model artifact."""
-
-    temporary_path = destination.with_suffix(
-        destination.suffix + ".part"
-    )
-
-    destination.parent.mkdir(parents=True, exist_ok=True)
 
     try:
         request = urllib.request.Request(
@@ -59,7 +41,7 @@ def _download_uk_model(destination: Path) -> Path:
             headers={"User-Agent": "AutoValue-AI"},
         )
 
-        print("Downloading UK prediction model...", flush=True)
+        print("Downloading UK prediction model into memory...", flush=True)
 
         with urllib.request.urlopen(request, timeout=180) as response:
             print(
@@ -67,35 +49,37 @@ def _download_uk_model(destination: Path) -> Path:
                 flush=True,
             )
 
-            with temporary_path.open("wb") as output_file:
-                while True:
-                    chunk = response.read(1024 * 1024)
+            total_bytes = 0
 
-                    if not chunk:
-                        break
+            while True:
+                chunk = response.read(1024 * 1024)
 
-                    output_file.write(chunk)
+                if not chunk:
+                    break
+
+                model_buffer.write(chunk)
+                digest.update(chunk)
+                total_bytes += len(chunk)
+
+        actual_checksum = digest.hexdigest()
 
         print(
-            f"Downloaded model size: {temporary_path.stat().st_size} bytes",
+            f"Downloaded model size: {total_bytes} bytes",
             flush=True,
         )
-
-        actual_checksum = _calculate_sha256(temporary_path)
 
         if actual_checksum != MODEL_SHA256:
             raise ValueError(
                 "Downloaded model checksum verification failed."
             )
 
-        os.replace(temporary_path, destination)
-
         print(
-            "UK prediction model downloaded and verified.",
+            "UK prediction model checksum verified.",
             flush=True,
         )
 
-        return destination
+        model_buffer.seek(0)
+        return model_buffer
 
     except Exception as exc:
         print(
@@ -103,8 +87,7 @@ def _download_uk_model(destination: Path) -> Path:
             flush=True,
         )
         traceback.print_exc()
-
-        temporary_path.unlink(missing_ok=True)
+        model_buffer.close()
         raise
 
 
@@ -112,37 +95,44 @@ def _download_uk_model(destination: Path) -> Path:
 def load_uk_model():
     """Load and cache the trained UK prediction pipeline."""
 
+    model_buffer = None
+
     try:
         if os.getenv("VERCEL") == "1":
-            artifact_path = VERCEL_MODEL_PATH
+            model_buffer = _download_uk_model()
 
-            if artifact_path.is_file():
-                if _calculate_sha256(artifact_path) != MODEL_SHA256:
-                    print(
-                        "Existing model checksum is incorrect. Removing it.",
-                        flush=True,
-                    )
-                    artifact_path.unlink()
+            print(
+                "Loading UK prediction model from memory...",
+                flush=True,
+            )
 
-            if not artifact_path.is_file():
-                _download_uk_model(artifact_path)
+            model = joblib.load(model_buffer)
 
         else:
             artifact_path = settings.resolved_model_artifact_path
 
-            if not artifact_path.is_file():
-                artifact_path = _download_uk_model(
-                    VERCEL_MODEL_PATH
+            if artifact_path.is_file():
+                print(
+                    f"Loading UK prediction model from: {artifact_path}",
+                    flush=True,
                 )
 
+                model = joblib.load(artifact_path)
+
+            else:
+                model_buffer = _download_uk_model()
+
+                print(
+                    "Loading UK prediction model from memory...",
+                    flush=True,
+                )
+
+                model = joblib.load(model_buffer)
+
         print(
-            f"Loading UK prediction model from: {artifact_path}",
+            "UK prediction model loaded successfully.",
             flush=True,
         )
-
-        model = joblib.load(artifact_path)
-
-        print("UK prediction model loaded successfully.", flush=True)
 
         return model
 
@@ -156,6 +146,10 @@ def load_uk_model():
         raise FileNotFoundError(
             "Unable to download or load the UK prediction model."
         ) from exc
+
+    finally:
+        if model_buffer is not None:
+            model_buffer.close()
 
 
 def predict_uk_vehicle_price(
