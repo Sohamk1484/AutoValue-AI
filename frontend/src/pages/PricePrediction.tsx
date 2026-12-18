@@ -2,7 +2,8 @@
 import { useState, type FormEvent } from 'react'
 
 const API_BASE_URL =
-    import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000'
+    import.meta.env.VITE_API_BASE_URL ||
+    'https://autovalue-ai-backend.vercel.app'
 
 interface PredictionResponse {
     market: string
@@ -62,7 +63,9 @@ function PricePrediction() {
             const data = await response.json()
 
             if (!response.ok) {
-                throw new Error(data.detail || 'Unable to generate prediction.')
+                throw new Error(
+                    data.detail || 'Unable to generate prediction.',
+                )
             }
 
             setPrediction(data)
